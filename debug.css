@@ -31,7 +31,7 @@ button,select,summary{cursor:pointer}button{color:var(--green);font-weight:bold;
 button:hover:enabled,button[aria-pressed=true]{background:#193b25;border-color:var(--green)}
 button.primary,button.primary:hover:enabled{background:var(--green);color:#011107}
 :disabled{opacity:.45;cursor:default}
-#go,#suite,#stop{width:100%;padding:10px;margin-top:8px}
+#go,#stop{width:100%;padding:10px;margin-top:8px}
 .row,#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .row label{margin:4px 0}
 .caption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -45,7 +45,7 @@ p{margin:10px 0;max-width:none}pre,#ids{white-space:pre-wrap;overflow-wrap:anywh
 .card h3{margin-top:0}.card pre{font-size:15px;color:var(--green);min-height:74px;padding:6px 0}
 .card details pre{font-size:12px;min-height:0;color:var(--muted)}.card b{color:#f0c77a}
 #step{flex:1;accent-color:var(--green)}
-#tokens,#probes,#history{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+#tokens,#history{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
 #tokens button{padding:4px 6px;font-size:12px;color:var(--muted)}
 #tokens button[aria-pressed=true]{background:var(--green);color:#001b04}
 #bars>div{display:grid;grid-template-columns:95px 1fr 70px;align-items:center;text-align:right;gap:14px;margin:3px 0;font-size:12px}
@@ -54,12 +54,13 @@ meter::-webkit-meter-bar{background:#142b1d;border:0;border-radius:0}
 meter::-webkit-meter-optimum-value{background:var(--green)}
 #history button{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #inspect{font-size:12px}
+#status.error{color:#ffb58d}
 @media(max-width:950px){.bench{grid-template-columns:290px minmax(0,1fr)}#cards{grid-template-columns:1fr}section{padding:14px}}
 @media(max-width:720px){.bench{grid-template-columns:1fr}header{font-size:12px;gap:8px}h1{font-size:14px}main{margin-top:16px}#results{min-width:0}}
 header,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header{padding-bottom:14px;border-bottom:1px solid var(--line)}
 header strong{font-size:19px;letter-spacing:.14em;color:var(--green)}
-header span{margin-left:auto;font-size:13px;font-weight:700;color:#ffcf7c;border:1px solid #846633;padding:6px 10px}
+header span{margin-left:auto;font-size:13px;font-weight:700;color:var(--green);letter-spacing:.08em}
 h1{letter-spacing:.08em}
 #intro{font-size:14px;margin:16px 0 22px;color:var(--amber)}
 footer{justify-content:space-between;color:var(--muted);font-size:12px;margin:20px 0}

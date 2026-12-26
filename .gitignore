@@ -1,4 +1,8 @@
 __pycache__/
 *.py[cod]
 .DS_Store
-trinity-demo*.json
+.venv/
+*.gguf
+*.pt
+*.safetensors
+*.json

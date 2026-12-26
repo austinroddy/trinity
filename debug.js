@@ -3,10 +3,9 @@
 const el = id => document.getElementById(id)
 const encoder = new TextEncoder()
 const decoder = new TextDecoder('utf-8', {ignoreBOM: true})
-const probes = ['hi', 'HI', 'How are you?', 'Can you hear me?', 'What year is it?',
-  'What is Doom?', 'What is a Macintosh?', 'What is Y2K?']
 const runs = []
 const empty = el('empty')
+const initialInfo = el('info').textContent
 let catalog = {}
 let active = null
 let busy = false
@@ -46,6 +45,10 @@ function settings() {
 }
 
 function preview() {
+  if (el('b').value === el('a').value) el('b').value = ''
+  for (const option of el('b').options) {
+    option.disabled = option.value !== '' && option.value === el('a').value
+  }
   const cfg = settings()
   const input = cfg.prefix + el('msg').value + cfg.suffix
   const raw = encoder.encode(input)
@@ -57,12 +60,9 @@ function preview() {
   el('wire').textContent = visible(input)
   el('ids').textContent = raw.join(' ') || 'Empty input'
   el('go').disabled = !canRun || !input.trim() || raw.length > limit
-  const tooLong = probes.some(p => encoder.encode(cfg.prefix + p + cfg.suffix).length > limit)
-  el('suite').disabled = !canRun || tooLong
   const hint = cfg.format === 'line' ? 'Dialogue adds one LF (↵).' :
     cfg.format === 'raw' ? 'Raw sends exactly the message.' : 'Prefix + message + suffix.'
   el('hint').textContent = [hint, raw.length > limit ? 'Input exceeds the context.' : '',
-    tooLong ? 'Shorten the wrapping to run all 8 prompts.' : '',
     cfg.temperature === 0 ? 'Greedy ignores Top P and seed.' : 'Each response resets the seed.'
   ].filter(Boolean).join(' ')
 }
@@ -71,7 +71,9 @@ function controls() {
   for (const field of el('run').querySelectorAll('select,input,textarea,button')) {
     field.disabled = busy
   }
-  el('stop').hidden = !busy
+  el('a').disabled = busy || !el('a').options.length
+  el('b').disabled = busy || el('a').options.length < 2
+  el('stop').hidden = !busy || !el('b').value
   el('stop').disabled = stopping
   el('clear').disabled = el('save').disabled = busy || !runs.length
   preview()
@@ -175,9 +177,9 @@ function card(r, i) {
   box.className = 'card'
   const cfg = active.settings
   const details = node('details')
-  details.append(node('summary', 'Settings, rule fingerprint and byte IDs'),
+  details.append(node('summary', 'Settings, model fingerprint and byte IDs'),
     node('pre', [r.checkpoint.filename, r.checkpoint.sha256,
-      r.checkpoint.parameters.toLocaleString() + ' trained parameters · ' + r.checkpoint.context + ' context',
+      r.checkpoint.parameters.toLocaleString() + ' parameters · ' + r.checkpoint.context + ' context bytes',
       cfg.format + ' · T ' + cfg.temperature + ' · Top P ' + cfg.top_p + ' · Seed ' + cfg.seed,
       'Input ' + JSON.stringify(active.input), r.in_bytes.join(' '),
       'Output ' + JSON.stringify(r.output), r.out_bytes.join(' ')].join('\n')))
@@ -193,12 +195,12 @@ function view(run) {
   active = run
   el('cards').replaceChildren(...run.responses.map(card))
   el('inspect').replaceChildren(...run.responses.map((r, i) =>
-    new Option((i ? 'B' : 'A') + ' · ' + r.model, i)))
+    new Option((i ? 'B' : 'A') + ' · ' + r.checkpoint.label, i)))
   el('inspect').disabled = run.responses.length < 2
   el('inspector').hidden = false
   inspectModel()
   el('history').replaceChildren(...runs.map((item, i) => {
-    const text = '#' + (i + 1) + ' ' + item.message + ' · ' + item.responses.map(r => r.model).join(' / ')
+    const text = '#' + (i + 1) + ' ' + item.message + ' · ' + item.responses.map(r => r.checkpoint.label).join(' / ')
     const b = button(text, () => {
       view(item)
       if (!busy) setStatus('Viewing test #' + (i + 1) + ' · input and trace verified.')
@@ -209,28 +211,27 @@ function view(run) {
   }).reverse())
 }
 
-async function runTests(messages) {
+async function runPrompt() {
   if (busy) return
   const cfg = settings()
+  const message = el('msg').value
+  const input = cfg.prefix + message + cfg.suffix
+  const raw = encoder.encode(input)
+  const entry = {message, input, settings: cfg, responses: []}
   busy = true
   stopping = false
   controls()
   let count = 0
-  const total = messages.length * cfg.models.length
+  const total = cfg.models.length
   try {
-    for (const message of messages) {
-      const input = cfg.prefix + message + cfg.suffix
-      const raw = encoder.encode(input)
-      const entry = {message, input, settings: cfg, responses: []}
-      for (const id of cfg.models) {
-        setStatus('Response ' + (count + 1) + ' of ' + total + ' · ' + catalog[id].label + ' · ' + message)
-        const result = await generate(id, raw, cfg)
-        if (!entry.responses.length) runs.push(entry)
-        entry.responses.push(result)
-        count++
-        view(entry)
-        if (stopping) break
-      }
+    for (const id of cfg.models) {
+      if (count) el('stop').hidden = true
+      setStatus('Response ' + (count + 1) + ' of ' + total + ' · ' + catalog[id].label)
+      const result = await generate(id, raw, cfg)
+      if (!entry.responses.length) runs.push(entry)
+      entry.responses.push(result)
+      count++
+      view(entry)
       if (stopping) break
     }
     setStatus((count < total ? 'Stopped · ' : 'Complete · ') + count + ' of ' + total +
@@ -246,7 +247,7 @@ async function runTests(messages) {
 el('run').oninput = el('run').onchange = preview
 el('run').onsubmit = event => {
   event.preventDefault()
-  if (!el('go').disabled) runTests([el('msg').value])
+  if (!el('go').disabled) runPrompt()
 }
 el('msg').onkeydown = event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
@@ -254,7 +255,6 @@ el('msg').onkeydown = event => {
     if (!el('go').disabled) el('run').requestSubmit()
   }
 }
-el('suite').onclick = () => runTests(probes)
 el('stop').onclick = () => {
   stopping = true
   el('stop').disabled = true
@@ -271,46 +271,46 @@ el('clear').onclick = () => {
   el('context').removeAttribute('title')
   el('cards').replaceChildren(empty)
   el('inspector').hidden = el('inspect').disabled = true
-  el('info').textContent = 'Select an output byte to see the prediction rule’s top five choices.'
+  el('info').textContent = initialInfo
   setStatus('Results cleared.')
   controls()
 }
 el('save').onclick = () => {
-  const blob = new Blob([JSON.stringify({version: 'trinity-demo-v1', runs}, null, 2)], {type: 'application/json'})
+  const blob = new Blob([JSON.stringify({version: 'trinity-v1', runs}, null, 2)], {type: 'application/json'})
   const link = node('a')
   link.href = URL.createObjectURL(blob)
-  link.download = 'trinity-demo.json'
+  link.download = 'trinity-session.json'
   document.body.append(link)
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
-for (const p of probes) el('probes').append(button(p, () => {
-  el('msg').value = p
-  preview()
-  el('msg').focus()
-}))
 
 async function connect() {
   controls()
   try {
     if (location.hostname !== '127.0.0.1') throw new Error('Open Trinity on 127.0.0.1.')
     const response = await fetch('/debug/models', {redirect: 'error', cache: 'no-store'})
-    if (!response.ok) throw new Error('Could not load local byte predictors.')
+    if (!response.ok) throw new Error('Could not load local models.')
     catalog = await response.json()
     const keys = Object.keys(catalog)
-    if (!keys.length) throw new Error('No verified predictors available.')
+    if (!keys.length) throw new Error('No local models found.')
     for (const key of keys) {
       const m = catalog[key]
-      check(/^[0-9a-f]{64}$/.test(m.sha256) && Number.isInteger(m.context) && m.context > 0)
-      for (const id of ['a', 'b']) el(id).append(new Option(m.label, key))
+      if (!key || !m.label || !/^[0-9a-f]{64}$/.test(m.sha256) || !Number.isInteger(m.context) ||
+          m.context < 1 || !Number.isInteger(m.parameters) || m.parameters < 1 || !m.filename) {
+        throw new Error('Invalid model metadata.')
+      }
     }
-    el('a').value = 'repeat'
-    el('b').value = 'advance'
+    for (const key of keys) {
+      for (const id of ['a', 'b']) el(id).append(new Option(catalog[key].label, key))
+    }
+    el('a').value = keys[0]
+    el('b').value = ''
     controls()
-    setStatus(keys.length + ' local byte predictors · ready to test.')
+    setStatus(keys.length + (keys.length === 1 ? ' local model' : ' local models') + ' · ready.')
   } catch (err) {
-    setStatus(err.message, true)
+    setStatus(err.message + ' Start Trinity with a compatible local model and reload this page.', true)
   }
 }
 
