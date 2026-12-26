@@ -1,0 +1,68 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  --green: #85e997;
+  --amber: #dcf0dd;
+  --muted: #a1bcaf;
+  --line: #2c483f;
+  --base: #050b07;
+  --mono: "SFMono-Regular", Menlo, Consolas, monospace;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  padding: 22px 3%;
+  background: #020503;
+  color: #e2f5e9;
+  font: 14px/1.5 var(--mono);
+}
+h1, h2, h3, p, pre { margin: 0 }
+main{width:min(1240px,100%);margin:auto}
+h2,h3{color:var(--green);text-decoration:none}
+h1{font-size:16px}
+.bench{display:grid;grid-template-columns:335px minmax(0,1fr);gap:16px;align-items:start}
+form{display:block;border:0}section,.card{min-width:0;background:var(--base);border:1px solid var(--line);padding:18px}
+section{border-top:2px solid #538167}section+section{margin-top:15px}
+#setup{border-top-color:var(--green)}
+label{display:block;margin:11px 0;color:var(--muted);font-size:13px}
+button,select,input,textarea{background:#030a06;color:var(--amber);font:inherit;border:1px solid #3a624a;padding:7px 9px;border-radius:1px;min-width:0;max-width:100%}
+label>*{display:block;margin-top:4px;width:100%}textarea{resize:vertical;font-size:15px}
+button,select,summary{cursor:pointer}button{color:var(--green);font-weight:bold;font-size:13px}
+button:hover:enabled,button[aria-pressed=true]{background:#193b25;border-color:var(--green)}
+button.primary,button.primary:hover:enabled{background:var(--green);color:#011107}
+:disabled{opacity:.45;cursor:default}
+#go,#suite,#stop{width:100%;padding:10px;margin-top:8px}
+.row,#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row label{margin:4px 0}
+.caption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+p,summary,.caption,#ids{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.caption h2{font-size:14px}summary{margin-top:9px}
+p{margin:10px 0;max-width:none}pre,#ids{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#020704;padding:10px;margin:4px 0}
+#empty,#cards>:only-child{grid-column:1/-1}
+#empty{min-height:116px;display:flex;gap:14px;align-items:center;justify-content:center;color:var(--muted);border:1px dashed var(--line)}
+#empty strong{font-size:20px;color:var(--green)}
+.card{background:#040b07;padding:13px;overflow-wrap:anywhere}
+.card h3{margin-top:0}.card pre{font-size:15px;color:var(--green);min-height:74px;padding:6px 0}
+.card details pre{font-size:12px;min-height:0;color:var(--muted)}.card b{color:#f0c77a}
+#step{flex:1;accent-color:var(--green)}
+#tokens,#probes,#history{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+#tokens button{padding:4px 6px;font-size:12px;color:var(--muted)}
+#tokens button[aria-pressed=true]{background:var(--green);color:#001b04}
+#bars>div{display:grid;grid-template-columns:95px 1fr 70px;align-items:center;text-align:right;gap:14px;margin:3px 0;font-size:12px}
+meter{width:100%;height:16px;accent-color:var(--green)}
+meter::-webkit-meter-bar{background:#142b1d;border:0;border-radius:0}
+meter::-webkit-meter-optimum-value{background:var(--green)}
+#history button{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#inspect{font-size:12px}
+@media(max-width:950px){.bench{grid-template-columns:290px minmax(0,1fr)}#cards{grid-template-columns:1fr}section{padding:14px}}
+@media(max-width:720px){.bench{grid-template-columns:1fr}header{font-size:12px;gap:8px}h1{font-size:14px}main{margin-top:16px}#results{min-width:0}}
+header,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:1px solid var(--line)}
+header strong{font-size:19px;letter-spacing:.14em;color:var(--green)}
+header span{margin-left:auto;font-size:13px;font-weight:700;color:#ffcf7c;border:1px solid #846633;padding:6px 10px}
+h1{letter-spacing:.08em}
+#intro{font-size:14px;margin:16px 0 22px;color:var(--amber)}
+footer{justify-content:space-between;color:var(--muted);font-size:12px;margin:20px 0}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:720px){header span{margin:0}#intro{font-size:13px}.card h3{font-size:14px}}

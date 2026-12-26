@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trinity · Byte predictor demo</title>
+<link rel="stylesheet" href="/debug.css"><script defer src="/debug.js"></script></head>
+<body><main>
+<header><strong>TRINITY</strong><h1>BYTE INSPECTOR</h1><span>DEMO · NO TRAINED MODEL</span></header>
+<p id="intro">Two deterministic rules predict one byte at a time. Run <b>hi</b> in Raw, then switch to Dialogue. Watch how a single line break changes the result.</p>
+<div class="bench">
+<section id="setup"><h2>01 &nbsp; Input</h2>
+<form id="run">
+<label>Predictor A<select id="a"></select></label>
+<label>Compare with B<select id="b"><option value="">Single predictor</option></select></label>
+<div class="row">
+<label>Format<select id="format"><option value="line">Dialogue</option><option value="raw" selected>Raw</option><option value="custom">Custom</option></select></label>
+<label>Output bytes<select id="limit"><option>48</option><option selected>80</option><option>128</option></select></label>
+</div>
+<div id="wrapping" hidden><label>Prefix<textarea id="pre" rows="1"></textarea></label><label>Suffix<textarea id="post" rows="1"></textarea></label></div>
+<label>Message<textarea id="msg" spellcheck="false" autocapitalize="off" autocomplete="off" rows="3" placeholder="Enter a test prompt">hi</textarea></label>
+<div class="caption"><span>Exact input</span><output id="size"></output></div>
+<pre id="wire"></pre><details><summary>UTF-8 byte IDs</summary><div id="ids"></div></details>
+<div class="row">
+<label>Temperature<select id="temp"><option value="0">0 · Greedy</option><option value="0.65">0.65</option><option value="0.75">0.75</option><option value="0.9">0.9</option></select></label>
+<label>Top P<input type="number" id="mass" value="0.93" min="0.01" max="1" step="0.01" required></label>
+</div>
+<label>Random seed<input id="seed" type="number" min="0" max="4294967295" value="1999" required></label>
+<p id="hint"></p>
+<button id="go" class="primary" disabled>Run test ↵</button>
+<button id="suite" type="button" disabled>Run 8 prompts</button>
+<details><summary>Test prompts</summary><div id="probes"></div></details>
+</form>
+<button id="stop" hidden>Stop after current response</button>
+</section>
+<div id="results">
+<section><div class="caption"><h2>02 &nbsp; Output</h2><button id="save" disabled>Export JSON ↓</button></div>
+<p role="status" id="status">Connecting to local byte predictors…</p>
+<div id="cards"><div id="empty"><strong>&gt;_</strong> Ready for a comparison</div></div>
+</section>
+<section>
+<div class="caption"><h2>03 &nbsp; Byte inspector</h2><select id="inspect" aria-label="Inspect predictor" disabled></select></div>
+<p id="info">Select an output byte to see the prediction rule’s top five choices.</p>
+<div id="inspector" hidden>
+<div class="caption"><button id="left" aria-label="Previous byte">←</button><input id="step" type="range" min="1" max="80" value="1" aria-label="Output byte"><button id="right" aria-label="Next byte">→</button></div>
+<div id="tokens"></div><h3>Context at this step</h3><pre id="context"></pre>
+<h3>Top five next bytes · before sampling</h3><div id="bars"></div>
+</div></section>
+<section><div class="caption"><h2>04 &nbsp; Session</h2><button id="clear">Clear results</button></div>
+<div id="history"></div>
+<p>Each prompt starts fresh. Reports include prompts, outputs, probabilities and rule fingerprints. Keep exports private. The server saves no session data.</p>
+</section>
+</div></div>
+<footer><span>127.0.0.1 / No external requests</span><span>Cypher training cutoff · 12/31/1999 inclusive</span></footer>
+</main></body></html>
